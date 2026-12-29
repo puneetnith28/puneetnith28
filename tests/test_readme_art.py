@@ -19,7 +19,9 @@ def response(weeks, merged=3):
         "weeks": [{"firstDay": start, "contributionDays": [{"contributionCount": n} for n in days]} for start, days in weeks],
     }
     searches = {f"org{i}": {"issueCount": merged} for i in range(len(UPSTREAM_ORGS))}
-    return {"data": {"user": {"contributionsCollection": {"contributionCalendar": calendar}}, **searches}}
+    totals = {"allMerged": {"issueCount": 202}, "issues": {"issueCount": 89}}
+    collection = {"totalCommitContributions": 2696, "contributionCalendar": calendar}
+    return {"data": {"user": {"contributionsCollection": collection}, **searches, **totals}}
 
 
 class StatsTests(unittest.TestCase):
@@ -28,7 +30,8 @@ class StatsTests(unittest.TestCase):
         self.assertEqual(stats.contributions, 7)
         self.assertEqual((stats.active_days, stats.total_days), (3, 6))
         self.assertEqual([week.count for week in stats.weeks], [5, 2])
-        self.assertEqual(stats.merged_total, 3 * len(UPSTREAM_ORGS))
+        self.assertEqual(stats.merged["jitsi"], 3)
+        self.assertEqual((stats.merged_total, stats.issues_opened, stats.commits), (202, 89, 2696))
 
     def test_parse_reports_api_errors(self):
         with self.assertRaisesRegex(StatsError, "rate limited"):
@@ -66,16 +69,18 @@ class RenderTests(unittest.TestCase):
     def test_every_panel_is_valid_self_contained_svg(self):
         for merged, count in ((3, 5), (0, 0), (1234, 9999)):
             weeks = tuple(Week(f"2026-01-{day:02d}", count) for day in range(1, 29))
-            stats = Stats(count * 28, 28, 28, weeks, {org: merged for org in UPSTREAM_ORGS})
+            stats = Stats(count * 28, 28, 28, weeks, {org: merged for org in UPSTREAM_ORGS}, merged, merged, count)
             for name, content in build.render(stats).items():
                 if name.endswith(".svg"):
                     with self.subTest(name=name, merged=merged):
                         ET.fromstring(content)
-                        self.assertNotIn("nan", content)
-                        self.assertNotRegex(content.replace("http://www.w3.org/2000/svg", ""), r"https?://|<script")
+                        markup = re.sub(r"data:image/[a-z]+;base64,[A-Za-z0-9+/=]+", "", content)
+                        self.assertFalse(re.search(r"\bnan\b", markup), "a coordinate is not a number")
+                        outside = re.search(r"https?://|<script", markup.replace("http://www.w3.org/2000/svg", ""))
+                        self.assertIsNone(outside, "panels must not load anything")
 
     def test_readme_only_references_files_that_are_built(self):
-        stats = Stats(1, 1, 1, (Week("2026-01-04", 1),), {org: 1 for org in UPSTREAM_ORGS})
+        stats = Stats(1, 1, 1, (Week("2026-01-04", 1),), {org: 1 for org in UPSTREAM_ORGS}, 1, 1, 1)
         used = set(re.findall(r"\./assets/([\w.-]+)", (ROOT / "README.md").read_text()))
         built = {name for name in build.render(stats) if name.endswith(".svg")}
         self.assertEqual(used, built)

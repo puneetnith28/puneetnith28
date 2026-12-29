@@ -10,11 +10,9 @@ STYLE = """
 @keyframes rise{from{opacity:0;transform:translateY(34px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes grow{from{transform:scaleY(0)}}
-@keyframes show{0%,22%{opacity:1}25%,97%{opacity:0}100%{opacity:1}}
 .rise{animation:rise .9s cubic-bezier(.16,1,.3,1) both}
 .spin{animation:spin 14s linear infinite;transform-box:fill-box;transform-origin:center}
 .grow{animation:grow .9s cubic-bezier(.16,1,.3,1) both;transform-box:fill-box;transform-origin:bottom}
-.show{animation:show 12s linear infinite}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 """
 

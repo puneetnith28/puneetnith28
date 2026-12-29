@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 from readme_art import panels
-from readme_art.content import BUTTONS, PROJECTS
+from readme_art.content import BUTTONS, PROJECTS, UPSTREAMS
 from readme_art.stats import Stats, StatsError, fetch
 
 LOGIN = "puneetnith28"
@@ -18,11 +18,17 @@ ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 def render(stats: Stats) -> dict[str, str]:
     """Return every output file by name, so nothing is written if any panel fails."""
-    wide = {f"{name}.svg": draw(stats) for name, draw in panels.PANELS.items()}
-    narrow = {f"{name}-mobile.svg": draw(stats, compact=True) for name, draw in panels.PANELS.items()}
-    cards = {f"project-{project.slug}.svg": panels.project_card(project) for project in PROJECTS}
-    buttons = {f"button-{slug}.svg": panels.button(caption, primary) for slug, caption, primary in BUTTONS}
-    return {**wide, **narrow, **cards, **buttons, "stats.json": stats.to_json()}
+    files = {"stats.json": stats.to_json()}
+    for suffix, compact in (("", False), ("-mobile", True)):
+        for name, draw in panels.PANELS.items():
+            files[f"{name}{suffix}.svg"] = draw(stats, compact)
+        for index, project in enumerate(PROJECTS):
+            files[f"project-{project.slug}{suffix}.svg"] = panels.project_card(project, index, compact)
+        for index, item in enumerate(UPSTREAMS):
+            files[f"upstream-{item.org}{suffix}.svg"] = panels.upstream_row(item, index, stats.merged[item.org], compact)
+    for slug, caption, primary in BUTTONS:
+        files[f"button-{slug}.svg"] = panels.button(caption, primary)
+    return files
 
 
 def main() -> int:
@@ -36,9 +42,11 @@ def main() -> int:
         return 1
     files = render(stats)
     ASSETS.mkdir(exist_ok=True)
+    for stale in {path.name for path in ASSETS.glob("*.svg")} - files.keys():
+        (ASSETS / stale).unlink()
     for name, content in files.items():
         (ASSETS / name).write_text(content, encoding="utf-8")
-    print(f"wrote {len(files)} files: {stats.contributions:,} contributions, {stats.merged_total} merged upstream PRs")
+    print(f"wrote {len(files)} files: {stats.contributions:,} contributions, {stats.merged_total} merged pull requests")
     return 0
 
 

@@ -1,6 +1,6 @@
 {
   "contributions": 3767,
-  "active_days": 303,
+  "active_days": 302,
   "total_days": 367,
   "weeks": [
     {
@@ -145,11 +145,11 @@
     },
     {
       "start": "2026-08-30",
-      "count": 192
+      "count": 191
     },
     {
       "start": "2026-09-06",
-      "count": 87
+      "count": 88
     },
     {
       "start": "2026-09-13",
@@ -165,11 +165,11 @@
     },
     {
       "start": "2026-10-04",
-      "count": 218
+      "count": 217
     },
     {
       "start": "2026-10-11",
-      "count": 553
+      "count": 554
     },
     {
       "start": "2026-10-18",
@@ -189,11 +189,11 @@
     },
     {
       "start": "2026-11-15",
-      "count": 8
+      "count": 7
     },
     {
       "start": "2026-11-22",
-      "count": 61
+      "count": 62
     },
     {
       "start": "2026-11-29",
@@ -221,7 +221,9 @@
     "openfoodfacts": 14,
     "nodejs": 1,
     "webpack": 1,
-    "jenkins-infra": 1,
-    "fossasia": 1
-  }
+    "jenkins-infra": 1
+  },
+  "merged_total": 202,
+  "issues_opened": 89,
+  "commits": 2696
 }

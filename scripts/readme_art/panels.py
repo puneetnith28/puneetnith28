@@ -3,90 +3,68 @@
 from datetime import date
 
 from . import theme
-from .artwork import ART
-from .artwork import HEIGHT as ART_H
-from .artwork import WIDTH as ART_W
-from .content import ABOUT_BODY, ABOUT_LEAD, PROJECTS, STACK, UPSTREAMS, Project
+from .content import (ABOUT_BODY, ABOUT_LEAD, BADGES, HERO_FACTS, HERO_LEAD, HERO_ROLES, PROJECTS, STACK, UPSTREAMS,
+                      Project, Upstream)
+from .images import logo, picture
 from .lettering import BODY, BODY_BOLD, GROOVY, HEADLINE, HEAVY, THIN
 from .stats import Stats
-from .svg import (arrow, burst, document, groovy_word, headline, icon, label, label_width, line, panel, paragraph, rect,
-                  rising_letters, text)
+from .svg import (arrow, document, flower, groovy_word, headline, icon, label, label_width, line, panel, paragraph,
+                  rect, rising_letters, star, text)
 
 WIDE, NARROW = 880, 440
-CARD_W, CARD_H = 412, 486
 
 
 def _frame(compact: bool) -> tuple[int, int]:
     return (NARROW, 28) if compact else (WIDE, 48)
 
 
-def _art_stack(cx: float, cy: float, size: float) -> str:
-    """Tilted deck of cards that cycles through the project artwork."""
-    half, radius = size / 2, size * 0.17
-    deck = "".join(
-        rect(cx - half + offset, cy - half + offset, size, size, colour, radius)
-        for offset, colour in ((size * 0.09, theme.LAVENDER), (size * 0.06, theme.GREEN), (size * 0.03, theme.LIME))
-    )
-    scale = size / ART_H
-    shift = cx - half - (ART_W * scale - size) / 2
-    faces = "".join(
-        f'<g class="show" style="animation-delay:{(i - len(PROJECTS)) * 3 if i else 0}s" opacity="{0 if i else 1}">'
-        f'<g transform="translate({shift:.1f} {cy - half:.1f}) scale({scale:.4f})">{ART[project.slug]()}</g></g>'
-        for i, project in reversed(list(enumerate(PROJECTS)))
-    )
-    clip = f'<clipPath id="deck">{rect(cx - half, cy - half, size, size, "#000", radius)}</clipPath>'
-    return f'<g transform="rotate(4 {cx:.1f} {cy:.1f})">{deck}{clip}<g clip-path="url(#deck)">{faces}</g></g>'
+def clipped(name: str, x: float, y: float, width: float, height: float, radius: float, body: str) -> str:
+    return f'<clipPath id="{name}">{rect(x, y, width, height, "#000", radius)}</clipPath><g clip-path="url(#{name})">{body}</g>'
+
+
+def _tag(value: str, x: float, y: float, size: float, fill: str, ink: str) -> tuple[str, float]:
+    """A pill-shaped label. Returns the markup and its width."""
+    height, pad = size * 3, size * 1.4
+    width = label_width(value, size) + pad * 2
+    return rect(x, y, width, height, fill, height / 2) + label(value, x + pad, y + height / 2 + size * 0.36, ink, size), width
 
 
 def hero(stats: Stats, compact: bool = False) -> str:
+    """Poster banner: bright shapes behind the name, with the merged pull request count as a sticker."""
     width, margin = _frame(compact)
-    height = 420 if compact else 500
-    intro, first, second, groovy = "Puneet Yadav, the full-stack developer who", "SHIPS", "CODE", "in the open"
-    size, groovy_size, art = (70, 66, 66) if compact else (136, 128, 126)
-    intro_size = 18 if compact else 27
-    row1, row2 = (186, 262) if compact else (232, 360)
-    tracking = -size * 0.035
-    size *= min(1, (width - margin * 1.6 - art * 1.45) / sum(HEAVY.width(v, size, tracking) for v in (first, second)))
-    tracking = -size * 0.035
-    first_w, second_w = (HEAVY.width(value, size, tracking) for value in (first, second))
-    gap = art * 0.2
-    left = (width - first_w - second_w - art * 1.05 - gap * 2) / 2
-    groovy_w = GROOVY.width(groovy, groovy_size)
-    dot = groovy_size * 0.15
-    groovy_left = (width - groovy_w - dot * 3) / 2
-    body = [
-        panel(width, height, theme.NIGHT),
-        text(HEADLINE, intro, width / 2, row1 - size * 0.98, intro_size, theme.WHITE, "middle", -0.3),
-        rising_letters(HEAVY, first, left, row1, size, theme.WHITE, tracking),
-        rising_letters(HEAVY, second, left + first_w + art * 1.05 + gap * 2, row1, size, theme.WHITE, tracking, 0.2),
-        groovy_word(groovy, groovy_left, row2, groovy_size, theme.WHITE, delay=0.4),
-        burst(groovy_left + groovy_w + dot * 1.8, row2 - dot, dot),
-        _art_stack(left + first_w + gap + art / 2, row1 - size * 0.36, art),
+    height = 590 if compact else 540
+    size, groovy_size = (100, 108) if compact else (150, 160)
+    row1, row2 = (210, 312) if compact else (238, 376)
+    sticker_x, sticker_y, sticker_r = (342, 492, 82) if compact else (752, 122, 112)
+    shapes = (
+        star(sticker_x, sticker_y, sticker_r, sticker_r * 0.8, 12, theme.LIME, "spin"),
+        flower(20, height + 4, 76, 6, theme.SALMON) if compact else flower(64, height - 24, 118, 6, theme.SALMON),
+        flower(width + 6, 60, 70, 4, theme.LAVENDER) if compact else flower(width - 26, height - 26, 100, 4, theme.LAVENDER),
+        star(width - 60, 172, 20, 9, 8, theme.CREAM, "spin") if compact else star(576, 128, 32, 14, 8, theme.CREAM, "spin"),
+    )
+    body = [clipped("poster", 0, 0, width, height, 28, rect(0, 0, width, height, theme.PAPAYA) + "".join(shapes))]
+    tag_x, tag_y, tag_size = margin, 32 if compact else 40, 10 if compact else 11
+    for value, fill, ink in zip(HERO_ROLES, (theme.NIGHT, theme.CREAM), (theme.WHITE, theme.NIGHT)):
+        markup, tag_w = _tag(value, tag_x, tag_y, tag_size, fill, ink)
+        body.append(markup)
+        tag_x, tag_y = (tag_x, tag_y + tag_size * 3 + 8) if compact else (tag_x + tag_w + 10, tag_y)
+    last_w = GROOVY.width("Yadav", groovy_size)
+    lead_size = 19 if compact else 24
+    lead_x = margin if compact else 212
+    lead = BODY.wrap(HERO_LEAD, lead_size, width - margin * 2 if compact else 540)
+    body += [
+        rising_letters(HEAVY, "Puneet", margin - size * 0.04, row1, size, theme.NIGHT, -size * 0.035),
+        groovy_word("Yadav", width - margin - last_w, row2, groovy_size, theme.WHITE, delay=0.25),
+        paragraph(lead, lead_x, row2 + (46 if compact else 56), lead_size, lead_size * 1.35, theme.NIGHT),
+        text(HEAVY, f"{stats.merged_total:,}", sticker_x, sticker_y + sticker_r * 0.14, sticker_r * 0.62, theme.NIGHT, "middle", -1.5),
+        label("Merged PRs", sticker_x, sticker_y + sticker_r * 0.42, theme.NIGHT, sticker_r * 0.09, "middle"),
     ]
-    items = [(name, stats.merged[org]) for name, org in
-             (("Jitsi", "jitsi"), ("Open Food Facts", "openfoodfacts"), ("Node.js", "nodejs"),
-              ("webpack", "webpack"), ("Jenkins", "jenkins-infra"))]
-    rule = height - (100 if compact else 62)
-    body.append(line(margin, rule, width - margin, rule, theme.LINE_ON_NIGHT))
-    body.append(_ticker(items, margin, width - margin, rule, compact))
-    return document(width, height, f"{intro} ships code in the open", "".join(body))
-
-
-def _ticker(items: list[tuple[str, int]], left: float, right: float, rule: float, compact: bool) -> str:
-    """Merged pull request counts, laid out like a departures board."""
-    size = 9.5 if compact else 10
-    rows = [[("Merged PRs", None), *items[:2]], [*items[2:]]] if compact else [[("Merged PRs", None), *items]]
-    parts = []
-    for index, row in enumerate(rows):
-        widths = [label_width(name, size) + (0 if count is None else 8 + label_width(str(count), size)) for name, count in row]
-        gap = (right - left - sum(widths)) / max(len(row) - 1, 1)
-        x, y = left, rule + 34 + index * 30
-        for (name, count), item_width in zip(row, widths):
-            parts.append(label(name, x, y, theme.WHITE if count is not None else theme.MUTED_ON_NIGHT, size))
-            if count is not None:
-                parts.append(label(str(count), x + item_width, y, theme.PAPAYA, size, "end"))
-            x += item_width + gap
-    return "".join(parts)
+    if compact:
+        body += [label(fact, margin, height - 158 + i * 24, theme.NIGHT, 9.5) for i, fact in enumerate(HERO_FACTS)]
+    else:
+        body.append(label("  /  ".join(HERO_FACTS), lead_x, height - 36, theme.NIGHT, 10.5))
+    summary = f"Puneet Yadav, {' and '.join(role.lower() for role in HERO_ROLES)}. {HERO_LEAD} {stats.merged_total:,} merged pull requests."
+    return document(width, height, summary, "".join(body))
 
 
 def about(stats: Stats, compact: bool = False) -> str:
@@ -106,9 +84,9 @@ def about(stats: Stats, compact: bool = False) -> str:
     height = grid_y + cell_h * 2 + (34 if compact else 52)
     cells = (
         (f"{stats.contributions:,}", "Contributions / year"),
-        (str(stats.merged_total), "Merged upstream PRs"),
-        (str(stats.upstream_count), "Projects helped"),
-        (str(len(PROJECTS)), "Live projects"),
+        (f"{stats.merged_total:,}", "Merged pull requests"),
+        (f"{stats.issues_opened:,}", "Issues opened"),
+        (f"{stats.commits:,}", "Commits / year"),
     )
     number_size, label_size = (56, 8.5) if compact else (68, 9)
     body = [
@@ -128,105 +106,113 @@ def about(stats: Stats, compact: bool = False) -> str:
     return document(width, height, summary, "".join(body))
 
 
-def open_source(stats: Stats, compact: bool = False) -> str:
+def _heading(title: list[list[tuple[str, bool]]], fill: str, compact: bool) -> str:
     width, margin = _frame(compact)
-    size = 38 if compact else 58
-    title = [[("Merged into projects", False)], [("people", False), ("rely on", True)]]
-    top, row_h = (72, 82) if compact else (96, 68)
-    start = top + size * 1.08 + (40 if compact else 52)
-    height = start + row_h * len(UPSTREAMS) + (30 if compact else 44)
-    body = [panel(width, height, theme.NIGHT), headline(title, margin, top, size, size * 1.08, theme.WHITE)]
-    body.append(line(margin, start, width - margin, start, theme.LINE_ON_NIGHT))
-    for index, item in enumerate(UPSTREAMS):
-        y = start + index * row_h
-        middle = y + row_h / 2
-        body.append(icon(index, margin + 12, middle, 12))
-        name_x = margin + (40 if compact else 50)
-        if compact:
-            body.append(text(BODY, item.name, name_x, middle - 3, 22, theme.WHITE))
-            body.append(text(BODY, item.summary, name_x, middle + 21, 15.5, theme.MUTED_ON_NIGHT))
-        else:
-            body.append(text(HEADLINE, item.name, name_x, middle + 9, 27, theme.WHITE, tracking=-0.6))
-            body.append(text(BODY, item.summary, 372, middle + 7, 17, theme.MUTED_ON_NIGHT))
-        body.append(text(THIN, str(stats.merged[item.org]), width - margin, middle + 14, 40, theme.WHITE, "end", -1))
-        body.append(line(margin, y + row_h, width - margin, y + row_h, theme.LINE_ON_NIGHT))
-    summary = "Merged pull requests: " + ", ".join(f"{item.name} {stats.merged[item.org]}" for item in UPSTREAMS)
-    return document(width, height, summary, "".join(body))
+    size, height = (38, 158) if compact else (58, 200)
+    ink = theme.WHITE if fill == theme.NIGHT else theme.NIGHT
+    body = panel(width, height, fill) + headline(title, margin, 68 if compact else 88, size, size * 1.08, ink)
+    return document(width, height, " ".join(value for runs in title for value, _ in runs), body)
+
+
+def open_source_heading(_: Stats, compact: bool = False) -> str:
+    return _heading([[("Merged into projects", False)], [("people", False), ("rely on", True)]], theme.NIGHT, compact)
+
+
+def upstream_row(item: Upstream, index: int, count: int, compact: bool = False) -> str:
+    """One clickable project, drawn as its own image so it can carry its own link."""
+    width, margin = _frame(compact)
+    height = 88 if compact else 76
+    middle, disc = height / 2, 17 if compact else 19
+    disc_x = width - margin * 0.5 - disc
+    name_x = margin * 0.6 + (36 if compact else 44)
+    body = [panel(width, height, theme.NIGHT, 24), icon(index, margin * 0.6 + 12, middle, 12)]
+    if compact:
+        body.append(text(BODY, item.name, name_x, middle - 3, 22, theme.WHITE))
+        body.append(text(BODY, item.summary, name_x, middle + 21, 15, theme.MUTED_ON_NIGHT))
+    else:
+        body.append(text(HEADLINE, item.name, name_x, middle + 9, 27, theme.WHITE, tracking=-0.6))
+        body.append(text(BODY, item.summary, 352, middle + 7, 17, theme.MUTED_ON_NIGHT))
+    body.append(text(THIN, str(count), disc_x - disc - 14, middle + 13, 36, theme.WHITE, "end", -1))
+    body.append(f'<circle cx="{disc_x:.1f}" cy="{middle:.1f}" r="{disc}" fill="{theme.PAPAYA}"/>')
+    body.append(f'<g transform="rotate(-45 {disc_x:.1f} {middle:.1f})">{arrow(disc_x - 6.5, middle, theme.NIGHT, 13, 2)}</g>')
+    plural = "" if count == 1 else "s"
+    return document(width, height, f"{item.name}: {count} merged pull request{plural}. {item.summary}", "".join(body))
 
 
 def projects_heading(_: Stats, compact: bool = False) -> str:
-    width, margin = _frame(compact)
-    size, height = (38, 158) if compact else (58, 200)
-    title = [[("Things I made that", False)], [("you can", False), ("open", True)]]
-    body = panel(width, height, theme.CREAM) + headline(title, margin, 68 if compact else 88, size, size * 1.08, theme.NIGHT)
-    return document(width, height, "Things I made that you can open", body)
+    return _heading([[("Things I made that", False)], [("you can", False), ("open", True)]], theme.CREAM, compact)
 
 
-def project_card(project: Project) -> str:
-    inset, scale = 14, (CARD_W - 28) / ART_W
-    art_h = ART_H * scale
-    x = 28
-    summary = BODY.wrap(project.summary, 17, CARD_W - x * 2)
-    y = inset + art_h + 34
+def project_card(project: Project, index: int, compact: bool = False) -> str:
+    """Screenshot beside the description, switching sides from one project to the next."""
+    width, _ = _frame(compact)
+    inset = 14
+    shot_w = width - inset * 2 if compact else 470
+    shot_h = shot_w / 1.6
+    summary_w = width - 56 if compact else 306
+    summary = BODY.wrap(project.summary, 18, summary_w)
+    height = inset + shot_h + 118 + len(summary) * 26 if compact else shot_h + inset * 2
+    flipped = not compact and index % 2 == 1
+    shot_x = width - inset - shot_w if flipped else inset
+    x = 28 if compact else (40 if flipped else shot_x + shot_w + 34)
+    y = inset + shot_h + 36 if compact else height / 2 - 62
     first, second = project.tags
-    first_w = label_width(first, 9)
-    link_y = CARD_H - 34
-    link_w = BODY_BOLD.width("Open it live", 16.5)
+    first_w = label_width(first, 9.5)
     body = (
-        panel(CARD_W, CARD_H, theme.NIGHT)
-        + f'<clipPath id="art">{rect(inset, inset, CARD_W - 28, art_h, "#000", 18)}</clipPath>'
-        + f'<g clip-path="url(#art)"><g transform="translate({inset} {inset}) scale({scale:.4f})">{ART[project.slug]()}</g></g>'
-        + label(first, x, y, theme.WHITE, 9)
-        + f'<circle cx="{x + first_w + 12:.1f}" cy="{y - 3.2:.1f}" r="3" fill="{theme.PAPAYA}"/>'
-        + label(second, x + first_w + 24, y, theme.MUTED_ON_NIGHT, 9)
-        + text(HEADLINE, project.name, x, y + 42, 33, theme.WHITE, tracking=-0.8)
-        + paragraph(summary, x, y + 74, 17, 24, theme.MUTED_ON_NIGHT)
-        + text(BODY_BOLD, "Open it live", x, link_y, 16.5, theme.WHITE)
-        + arrow(x + link_w + 12, link_y - 5, theme.WHITE)
-        + line(x, link_y + 10, x + link_w + 26, link_y + 10, theme.WHITE)
+        panel(width, height, theme.NIGHT)
+        + clipped("shot", shot_x, inset, shot_w, shot_h, 18, picture(f"{project.slug}.jpg", shot_x, inset, shot_w, shot_h))
+        + label(first, x, y, theme.WHITE, 9.5)
+        + f'<circle cx="{x + first_w + 12:.1f}" cy="{y - 3.4:.1f}" r="3" fill="{theme.PAPAYA}"/>'
+        + label(second, x + first_w + 24, y, theme.MUTED_ON_NIGHT, 9.5)
+        + text(HEADLINE, project.name, x - 2, y + 50, 42, theme.WHITE, tracking=-1.2)
+        + paragraph(summary, x, y + 86, 18, 26, theme.MUTED_ON_NIGHT)
     )
-    return document(CARD_W, CARD_H, f"{project.name}: {project.summary}", body)
+    return document(width, height, f"{project.name}: {project.summary}", body)
 
 
 def stack(_: Stats, compact: bool = False) -> str:
     width, margin = _frame(compact)
-    size = 38 if compact else 58
-    top, item_size, leading = (72, 21, 31) if compact else (96, 22, 34)
-    items_x = margin if compact else 264
-    y = top + (36 if compact else 48)
+    size, top = (38, 72) if compact else (58, 96)
+    chips_x = margin if compact else 232
+    chip_h, gap, chip_size, logo_size = (34, 7, 15, 16) if compact else (38, 8, 16.5, 18)
+    y = top + (36 if compact else 46)
     body = [headline([[("Tools I", False), ("reach", True), ("for", False)]], margin, top, size, size, theme.NIGHT)]
     for index, (group, items) in enumerate(STACK):
-        rows = _slash_rows(items, item_size, width - margin - items_x)
-        lead = 34 if compact else 0
-        row_h = lead + len(rows) * leading + 34
         body.append(line(margin, y, width - margin, y, theme.CREAM_LINE))
-        centre = y + 29 if compact else y + row_h / 2
-        body.append(icon(index, margin + 11, centre, 11))
-        body.append(label(group, margin + 36, centre + 4, theme.NIGHT, 10.5))
-        for row_index, row in enumerate(rows):
-            x, base = items_x, y + lead + 17 + row_index * leading + item_size * 0.98
-            for item_index, item in enumerate(row):
-                body.append(text(BODY, item, x, base, item_size, theme.NIGHT))
-                x += BODY.width(item, item_size)
-                if not (row_index == len(rows) - 1 and item_index == len(row) - 1):
-                    body.append(text(BODY, "/", x + item_size * 0.36, base, item_size, theme.PAPAYA))
-                x += item_size * 1.1
-        y += row_h
-    height = y + (14 if compact else 26)
-    summary = "Tools: " + "; ".join(f"{group}: {', '.join(items)}" for group, items in STACK)
+        first = y + (52 if compact else 18)
+        label_y = y + 29 if compact else first + chip_h / 2
+        body.append(icon(index, margin + 11, label_y, 11))
+        body.append(label(group, margin + 34, label_y + 4, theme.NIGHT, 10.5))
+        x, row_y = chips_x, first
+        for name, logo_name in items:
+            chip_w = 13 + logo_size + 8 + BODY.width(name, chip_size) + 15
+            if x + chip_w > width - margin:
+                x, row_y = chips_x, row_y + chip_h + gap
+            body.append(rect(x, row_y, chip_w, chip_h, theme.WHITE, chip_h / 2, f'stroke="{theme.CREAM_LINE}"'))
+            body.append(logo(logo_name, x + 13, row_y + (chip_h - logo_size) / 2, logo_size))
+            body.append(text(BODY, name, x + 13 + logo_size + 8, row_y + chip_h / 2 + chip_size * 0.34, chip_size, theme.NIGHT))
+            x += chip_w + gap
+        y = row_y + chip_h + 18
+    height = y + (8 if compact else 20)
+    summary = "Tools: " + "; ".join(f"{group}: {', '.join(name for name, _ in items)}" for group, items in STACK)
     return document(width, height, summary, panel(width, height, theme.CREAM) + "".join(body))
 
 
-def _slash_rows(items: tuple[str, ...], size: float, max_width: float) -> list[list[str]]:
-    rows: list[list[str]] = [[]]
-    used = 0.0
-    for item in items:
-        item_width = BODY.width(item, size) + size * 1.1
-        if rows[-1] and used + item_width > max_width:
-            rows, used = [*rows, []], 0.0
-        rows = [*rows[:-1], [*rows[-1], item]]
-        used += item_width
-    return rows
+def badges(_: Stats, compact: bool = False) -> str:
+    width, margin = _frame(compact)
+    size, top = (38, 72) if compact else (58, 96)
+    columns, gap = (4, 10) if compact else (4, 18)
+    cell = (width - margin * 2 - gap * (columns - 1)) / columns
+    start = top + (34 if compact else 44)
+    rows = -(-len(BADGES) // columns)
+    height = start + rows * cell + (rows - 1) * gap + (30 if compact else 46)
+    body = [panel(width, height, theme.CREAM),
+            headline([[("Badges I've", False), ("earned", True)]], margin, top, size, size, theme.NIGHT)]
+    body.extend(
+        picture(f"badge-{name}.webp", margin + (i % columns) * (cell + gap), start + (i // columns) * (cell + gap), cell, cell)
+        for i, name in enumerate(BADGES)
+    )
+    return document(width, height, "Holopin badges: Hacktoberfest contributor levels 0 to 4, supercontributor, plant a tree, one badge club", "".join(body))
 
 
 def axis_ceiling(peak: int) -> int:
@@ -312,23 +298,23 @@ def contact(_: Stats, compact: bool = False) -> str:
 
 
 def button(caption: str, primary: bool) -> str:
-    height, size = 52, 17
+    height, size = 46, 16
     text_w = BODY_BOLD.width(caption, size)
-    width = round(24 + text_w + 16 + 40 + 6)
+    width = round(20 + text_w + 12 + 36 + 5)
     fill, ink, disc, mark = (
         (theme.PAPAYA, theme.NIGHT, theme.NIGHT, theme.WHITE) if primary else (theme.INK, theme.WHITE, theme.WHITE, theme.NIGHT)
     )
-    centre = width - 26
+    centre = width - 23
     body = (
-        rect(0, 0, width, height, fill, 26)
-        + text(BODY_BOLD, caption, 24, 32, size, ink)
-        + f'<circle cx="{centre}" cy="26" r="20" fill="{disc}"/>'
-        + arrow(centre - 6.5, 26, mark, 13)
+        rect(0, 0, width, height, fill, 23)
+        + text(BODY_BOLD, caption, 20, 28.5, size, ink)
+        + f'<circle cx="{centre}" cy="23" r="18" fill="{disc}"/>'
+        + arrow(centre - 6, 23, mark, 12)
     )
     return document(width, height, caption, body)
 
 
 PANELS = {
-    "hero": hero, "about": about, "open-source": open_source, "projects": projects_heading,
-    "stack": stack, "activity": activity, "contact": contact,
+    "hero": hero, "about": about, "open-source": open_source_heading, "projects": projects_heading,
+    "stack": stack, "activity": activity, "badges": badges, "contact": contact,
 }

@@ -21,8 +21,8 @@ class Upstream:
 PROJECTS = (
     Project("pala", "Pala", ("AWS serverless", "IoT"),
             "Field-level frost alerts for potato farmers in Uttar Pradesh, sent in Hindi by text and voice."),
-    Project("bedrock", "Bedrock", ("TypeScript", "AI agents"),
-            "A local-first control plane for running and supervising AI coding agents, with human approval."),
+    Project("conduit", "Conduit", ("TypeScript", "AI agents"),
+            "Runs several AI coding agents side by side and stops them before anything destructive until you approve."),
     Project("loopback", "Loopback", ("TypeScript", "GitHub"),
             "A merge gate for AI-written fixes. Nothing merges until a person approves that exact commit."),
     Project("finora", "Finora", ("Python", "Next.js"),
@@ -35,15 +35,34 @@ UPSTREAMS = (
     Upstream("nodejs", "Node.js doc-kit", "Theme toggle hydration fix"),
     Upstream("webpack", "webpack doc-kit", "Blog excerpt layout fix"),
     Upstream("jenkins-infra", "Jenkins", "Website build script refactor"),
-    Upstream("fossasia", "FOSSASIA", "Scrum Helper wording fixes"),
 )
 
+# (label, icon name in icons.json). Every entry was found in the dependencies or
+# source of a repository I own or have merged pull requests in.
 STACK = (
-    ("Languages", ("C++", "Python", "JavaScript", "TypeScript")),
-    ("Frontend", ("React", "Next.js", "Tailwind CSS")),
-    ("Backend", ("Node.js", "Express", "FastAPI", "MongoDB", "Firebase")),
-    ("Shipping", ("AWS", "Docker", "GitHub Actions", "Vercel", "Netlify")),
+    ("Languages", (("TypeScript", "typescript"), ("JavaScript", "javascript"), ("Python", "python"), ("C++", "cplusplus"),
+                   ("Kotlin", "kotlin"), ("Solidity", "solidity"), ("Rust", "rust"), ("HTML", "html5"), ("CSS", "css"))),
+    ("Frontend", (("React", "react"), ("Next.js", "nextdotjs"), ("React Native", "react"), ("Svelte", "svelte"),
+                  ("Redux", "redux"), ("Tailwind CSS", "tailwindcss"), ("Vite", "vite"), ("Three.js", "threedotjs"),
+                  ("GSAP", "greensock"), ("Framer Motion", "framer"), ("Radix UI", "radixui"), ("TanStack Query", "reactquery"))),
+    ("Backend", (("Node.js", "nodedotjs"), ("Express", "express"), ("FastAPI", "fastapi"), ("Flask", "flask"),
+                 ("Socket.IO", "socketdotio"), ("Pydantic", "pydantic"), ("SQLAlchemy", "sqlalchemy"), ("Prisma", "prisma"),
+                 ("Zod", "zod"), ("Electron", "electron"))),
+    ("Data", (("MongoDB", "mongodb"), ("PostgreSQL", "postgresql"), ("SQLite", "sqlite"), ("Redis", "redis"),
+              ("Firebase", "firebase"), ("Supabase", "supabase"))),
+    ("AI and Web3", (("Claude API", "claude"), ("Gemini", "googlegemini"), ("LangChain", "langchain"),
+                     ("scikit-learn", "scikitlearn"), ("pandas", "pandas"), ("Ethereum", "ethereum"))),
+    ("Testing", (("Vitest", "vitest"), ("Jest", "jest"), ("Playwright", "playwright"), ("Pytest", "pytest"))),
+    ("Shipping", (("AWS", "amazonwebservices"), ("Docker", "docker"), ("GitHub Actions", "githubactions"),
+                  ("Vercel", "vercel"), ("Netlify", "netlify"), ("Git", "git"))),
 )
+
+BADGES = ("contributor-0", "contributor-1", "contributor-2", "contributor-3",
+          "contributor-4", "supercontributor", "plant-a-tree", "one-badge-club")
+
+HERO_LEAD = "I build products people can open, and fix the ones they already use."
+HERO_ROLES = ("Full-stack developer", "Open source contributor")
+HERO_FACTS = ("CSE at NIT Hamirpur", "Jitsi contributor", "India")
 
 ABOUT_LEAD = "Pre-final year Computer Science student at NIT Hamirpur."
 ABOUT_BODY = (
@@ -52,4 +71,5 @@ ABOUT_BODY = (
 )
 
 BUTTONS = (("email", "Email me", True), ("linkedin", "LinkedIn", False),
-           ("portfolio", "Portfolio", False), ("instagram", "Instagram", False))
+           ("portfolio", "Portfolio", False), ("instagram", "Instagram", False),
+           ("live", "Open it live", True), ("code", "View code", False))

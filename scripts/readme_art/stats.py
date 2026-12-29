@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 
 API_URL = "https://api.github.com/graphql"
 TIMEOUT_SECONDS = 30
-UPSTREAM_ORGS = ("jitsi", "openfoodfacts", "nodejs", "webpack", "jenkins-infra", "fossasia")
+UPSTREAM_ORGS = ("jitsi", "openfoodfacts", "nodejs", "webpack", "jenkins-infra")
 
 
 class StatsError(RuntimeError):
@@ -27,14 +27,9 @@ class Stats:
     total_days: int
     weeks: tuple[Week, ...]
     merged: dict[str, int]
-
-    @property
-    def merged_total(self) -> int:
-        return sum(self.merged.values())
-
-    @property
-    def upstream_count(self) -> int:
-        return sum(1 for count in self.merged.values() if count > 0)
+    merged_total: int
+    issues_opened: int
+    commits: int
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), indent=2) + "\n"
@@ -50,9 +45,13 @@ def build_query(login: str) -> str:
         f'org{i}: search(type: ISSUE, query: "author:{login} is:pr is:merged is:public org:{org}") {{ issueCount }}'
         for i, org in enumerate(UPSTREAM_ORGS)
     )
+    totals = (
+        f'allMerged: search(type: ISSUE, query: "author:{login} is:pr is:merged is:public") {{ issueCount }} '
+        f'issues: search(type: ISSUE, query: "author:{login} is:issue is:public") {{ issueCount }}'
+    )
     return (
-        f'{{ user(login: "{login}") {{ contributionsCollection {{ contributionCalendar {{ totalContributions '
-        f"weeks {{ firstDay contributionDays {{ contributionCount }} }} }} }} }} {searches} }}"
+        f'{{ user(login: "{login}") {{ contributionsCollection {{ totalCommitContributions contributionCalendar {{ totalContributions '
+        f"weeks {{ firstDay contributionDays {{ contributionCount }} }} }} }} }} {searches} {totals} }}"
     )
 
 
@@ -61,18 +60,20 @@ def parse(payload: dict) -> Stats:
         raise StatsError("; ".join(error.get("message", "unknown error") for error in payload["errors"]))
     try:
         data = payload["data"]
-        calendar = data["user"]["contributionsCollection"]["contributionCalendar"]
+        collection = data["user"]["contributionsCollection"]
+        calendar = collection["contributionCalendar"]
         days = [day["contributionCount"] for week in calendar["weeks"] for day in week["contributionDays"]]
         weeks = tuple(
             Week(week["firstDay"], sum(day["contributionCount"] for day in week["contributionDays"]))
             for week in calendar["weeks"]
         )
         merged = {org: data[f"org{i}"]["issueCount"] for i, org in enumerate(UPSTREAM_ORGS)}
+        totals = (data["allMerged"]["issueCount"], data["issues"]["issueCount"], collection["totalCommitContributions"])
     except (KeyError, TypeError) as error:
         raise StatsError(f"unexpected response shape: {error!r}") from error
     if not weeks:
         raise StatsError("the contribution calendar is empty")
-    return Stats(calendar["totalContributions"], sum(1 for day in days if day), len(days), weeks, merged)
+    return Stats(calendar["totalContributions"], sum(1 for day in days if day), len(days), weeks, merged, *totals)
 
 
 def fetch(login: str) -> Stats:
