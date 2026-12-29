@@ -1,5 +1,5 @@
 <p align="center">
-  <picture><source media="(max-width: 600px)" srcset="./assets/hero-mobile.svg"><img src="./assets/hero.svg" width="100%" alt="Puneet Yadav, full-stack developer and open source contributor. I build products people can open, and fix the ones they already use."></picture>
+  <picture><source media="(max-width: 600px)" srcset="./assets/hero-mobile.svg"><img src="./assets/hero.svg" width="100%" alt="Puneet Yadav, full-stack developer and open source contributor. I build products people can open, and fix the ones they already use. Pre-final year at NIT Hamirpur."></picture>
 </p>
 
 <p align="center">
@@ -21,26 +21,26 @@
 
 <p align="center">
   <a href="https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/"><picture><source media="(max-width: 600px)" srcset="./assets/project-pala-mobile.svg"><img src="./assets/project-pala.svg" width="100%" alt="Pala: Field-level frost alerts for potato farmers in Uttar Pradesh, sent in Hindi by text and voice."></picture></a>
-  <a href="https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/"><img src="./assets/button-live.svg" height="46" alt="Open Pala live"></a>
-  <a href="https://github.com/puneetnith28/Pala"><img src="./assets/button-code.svg" height="46" alt="View the Pala code"></a>
+  <a href="https://dz6v52gxcvvzetjfi3ckaow7tm0vsyrs.lambda-url.us-east-1.on.aws/"><img src="./assets/button-live.svg" height="42" alt="Open Pala live"></a>
+  <a href="https://github.com/puneetnith28/Pala"><img src="./assets/button-code.svg" height="42" alt="View the Pala code"></a>
 </p>
 
 <p align="center">
   <a href="https://conduit-project.vercel.app"><picture><source media="(max-width: 600px)" srcset="./assets/project-conduit-mobile.svg"><img src="./assets/project-conduit.svg" width="100%" alt="Conduit: Runs several AI coding agents side by side and stops them before anything destructive until you approve."></picture></a>
-  <a href="https://conduit-project.vercel.app"><img src="./assets/button-live.svg" height="46" alt="Open Conduit live"></a>
-  <a href="https://github.com/puneetnith28/Conduit"><img src="./assets/button-code.svg" height="46" alt="View the Conduit code"></a>
+  <a href="https://conduit-project.vercel.app"><img src="./assets/button-live.svg" height="42" alt="Open Conduit live"></a>
+  <a href="https://github.com/puneetnith28/Conduit"><img src="./assets/button-code.svg" height="42" alt="View the Conduit code"></a>
 </p>
 
 <p align="center">
   <a href="https://loopbackv2-demo.vercel.app"><picture><source media="(max-width: 600px)" srcset="./assets/project-loopback-mobile.svg"><img src="./assets/project-loopback.svg" width="100%" alt="Loopback: A merge gate for AI-written fixes. Nothing merges until a person approves that exact commit."></picture></a>
-  <a href="https://loopbackv2-demo.vercel.app"><img src="./assets/button-live.svg" height="46" alt="Open Loopback live"></a>
-  <a href="https://github.com/puneetnith28/Loopback"><img src="./assets/button-code.svg" height="46" alt="View the Loopback code"></a>
+  <a href="https://loopbackv2-demo.vercel.app"><img src="./assets/button-live.svg" height="42" alt="Open Loopback live"></a>
+  <a href="https://github.com/puneetnith28/Loopback"><img src="./assets/button-code.svg" height="42" alt="View the Loopback code"></a>
 </p>
 
 <p align="center">
   <a href="https://finora-pi-rust.vercel.app"><picture><source media="(max-width: 600px)" srcset="./assets/project-finora-mobile.svg"><img src="./assets/project-finora.svg" width="100%" alt="Finora: Education-loan readiness for students going abroad, with calculations they can check."></picture></a>
-  <a href="https://finora-pi-rust.vercel.app"><img src="./assets/button-live.svg" height="46" alt="Open Finora live"></a>
-  <a href="https://github.com/puneetnith28/Finora"><img src="./assets/button-code.svg" height="46" alt="View the Finora code"></a>
+  <a href="https://finora-pi-rust.vercel.app"><img src="./assets/button-live.svg" height="42" alt="Open Finora live"></a>
+  <a href="https://github.com/puneetnith28/Finora"><img src="./assets/button-code.svg" height="42" alt="View the Finora code"></a>
 </p>
 
 <p align="center">

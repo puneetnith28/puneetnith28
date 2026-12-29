@@ -62,7 +62,8 @@ BADGES = ("contributor-0", "contributor-1", "contributor-2", "contributor-3",
 
 HERO_LEAD = "I build products people can open, and fix the ones they already use."
 HERO_ROLES = ("Full-stack developer", "Open source contributor")
-HERO_FACTS = ("CSE at NIT Hamirpur", "Jitsi contributor", "India")
+HERO_STICKER = ("Pre-final", "year", "at NIT Hamirpur")
+HERO_FACTS = ("Computer Science student", "India")
 
 ABOUT_LEAD = "Pre-final year Computer Science student at NIT Hamirpur."
 ABOUT_BODY = (

@@ -3,8 +3,8 @@
 from datetime import date
 
 from . import theme
-from .content import (ABOUT_BODY, ABOUT_LEAD, BADGES, HERO_FACTS, HERO_LEAD, HERO_ROLES, PROJECTS, STACK, UPSTREAMS,
-                      Project, Upstream)
+from .content import (ABOUT_BODY, ABOUT_LEAD, BADGES, HERO_FACTS, HERO_LEAD, HERO_ROLES, HERO_STICKER, PROJECTS, STACK,
+                      UPSTREAMS, Project, Upstream)
 from .images import logo, picture
 from .lettering import BODY, BODY_BOLD, GROOVY, HEADLINE, HEAVY, THIN
 from .stats import Stats
@@ -29,8 +29,8 @@ def _tag(value: str, x: float, y: float, size: float, fill: str, ink: str) -> tu
     return rect(x, y, width, height, fill, height / 2) + label(value, x + pad, y + height / 2 + size * 0.36, ink, size), width
 
 
-def hero(stats: Stats, compact: bool = False) -> str:
-    """Poster banner: bright shapes behind the name, with the merged pull request count as a sticker."""
+def hero(_: Stats, compact: bool = False) -> str:
+    """Poster banner: bright shapes behind the name, with the year of study as a sticker."""
     width, margin = _frame(compact)
     height = 590 if compact else 540
     size, groovy_size = (100, 108) if compact else (150, 160)
@@ -56,14 +56,15 @@ def hero(stats: Stats, compact: bool = False) -> str:
         rising_letters(HEAVY, "Puneet", margin - size * 0.04, row1, size, theme.NIGHT, -size * 0.035),
         groovy_word("Yadav", width - margin - last_w, row2, groovy_size, theme.WHITE, delay=0.25),
         paragraph(lead, lead_x, row2 + (46 if compact else 56), lead_size, lead_size * 1.35, theme.NIGHT),
-        text(HEAVY, f"{stats.merged_total:,}", sticker_x, sticker_y + sticker_r * 0.14, sticker_r * 0.62, theme.NIGHT, "middle", -1.5),
-        label("Merged PRs", sticker_x, sticker_y + sticker_r * 0.42, theme.NIGHT, sticker_r * 0.09, "middle"),
+        text(HEAVY, HERO_STICKER[0], sticker_x, sticker_y - sticker_r * 0.1, sticker_r * 0.34, theme.NIGHT, "middle", -0.8),
+        text(GROOVY, HERO_STICKER[1], sticker_x, sticker_y + sticker_r * 0.24, sticker_r * 0.38, theme.NIGHT, "middle"),
+        label(HERO_STICKER[2], sticker_x, sticker_y + sticker_r * 0.47, theme.NIGHT, sticker_r * 0.08, "middle"),
     ]
     if compact:
         body += [label(fact, margin, height - 158 + i * 24, theme.NIGHT, 9.5) for i, fact in enumerate(HERO_FACTS)]
     else:
         body.append(label("  /  ".join(HERO_FACTS), lead_x, height - 36, theme.NIGHT, 10.5))
-    summary = f"Puneet Yadav, {' and '.join(role.lower() for role in HERO_ROLES)}. {HERO_LEAD} {stats.merged_total:,} merged pull requests."
+    summary = f"Puneet Yadav, {' and '.join(role.lower() for role in HERO_ROLES)}. {HERO_LEAD} {' '.join(HERO_STICKER)}."
     return document(width, height, summary, "".join(body))
 
 
