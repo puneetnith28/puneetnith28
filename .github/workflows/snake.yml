@@ -17,8 +17,8 @@ jobs:
         with:
           github_user_name: puneetnith28
           outputs: |
-            dist/github-contribution-grid-snake.svg
-            dist/github-contribution-grid-snake-dark.svg
+            dist/github-contribution-grid-snake.svg?color_snake=#7C5AA6&color_dots=#EAE3D8,#FAD2CF,#F9A27F,#FC622A,#B23C0B
+            dist/github-contribution-grid-snake-dark.svg?color_snake=#BCA8D1&color_dots=#1F2121,#5A2A16,#9A3F1D,#FC622A,#FFB08F
 
       - name: Push to output branch
         uses: crazy-max/ghaction-github-pages@v4
